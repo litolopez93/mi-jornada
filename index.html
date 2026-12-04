@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Mi Jornada">
+  <title>Mi Jornada</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root{--bg:#f5f7fb;--card:#fff;--ink:#17243a;--muted:#758198;--blue:#246bfd;--green:#168653;--red:#c83c4b;--line:#e7ebf2;--shadow:0 8px 26px rgba(30,48,80,.06)}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+    button,input,textarea{font:inherit} button{cursor:pointer}
+    .app{max-width:680px;margin:0 auto;padding:env(safe-area-inset-top) 16px 20px}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 14px}
+    h1{font-size:29px;letter-spacing:-.7px;margin:0;font-weight:800} .sub{color:var(--muted);margin:5px 0 0;font-size:14px}
+    .date-chip{font-size:12px;color:var(--muted);background:#edf2fa;padding:9px 11px;border-radius:20px}
+    .view{display:none}.view.active{display:block}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:17px;margin:12px 0;box-shadow:var(--shadow)}
+    .hero{background:linear-gradient(145deg,#fff,#f0f6ff);border-color:#dfe9fb}
+    .eyebrow{font-size:13px;color:var(--muted);font-weight:650}
+    .big{font-size:34px;letter-spacing:-1px;font-weight:800;margin:7px 0 2px}
+    .positive{color:var(--green)!important}.negative{color:var(--red)!important}.neutral{color:var(--ink)}
+    .small{font-size:13px;color:var(--muted)}
+    .progress{height:9px;border-radius:20px;background:#e8edf5;overflow:hidden;margin-top:15px}.progress span{height:100%;display:block;background:var(--blue);border-radius:20px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px;min-width:0}.metric .value{font-size:21px;font-weight:800;margin-top:8px;overflow-wrap:anywhere}
+    .btn{border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:750;padding:15px 18px;width:100%;box-shadow:0 7px 16px rgba(36,107,253,.18)}
+    .btn.secondary{background:#eaf1ff;color:var(--blue);box-shadow:none}.btn.danger{background:#fff0f1;color:var(--red);box-shadow:none}
+    .section-title{font-size:18px;font-weight:800;margin:23px 2px 8px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+    .row-title{font-weight:700}.row-sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .pill{font-weight:800;font-size:13px;padding:7px 10px;border-radius:10px;background:#e9f7ef;color:var(--green);white-space:nowrap}.pill.neg{background:#fff0f1;color:var(--red)}
+    nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}
+    nav button{border:0;background:none;color:#8490a4;font-size:10px;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:54px;padding:3px}
+    nav button .ico{font-size:21px;line-height:22px}nav button.active{color:var(--blue)}
+    label{display:block;font-size:13px;font-weight:700;color:#59667c;margin:12px 0 6px}
+    input,textarea{width:100%;border:1px solid #dfe5ee;border-radius:12px;background:#fbfcfe;padding:13px;color:var(--ink);outline:none}
+    input:focus,textarea:focus{border-color:#8eb1ff;box-shadow:0 0 0 3px #eaf1ff}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .result{background:#eef5ff;border:1px solid #dce9ff;border-radius:16px;padding:15px;margin:16px 0}
+    .result strong{display:block;color:var(--blue);font-size:27px;margin-top:4px}
+    .muted-box{background:#f4f6fa;border-radius:14px;padding:13px;color:var(--muted);font-size:12px;line-height:1.45}
+    .toolbar{display:flex;gap:8px;align-items:center}.toolbar input{flex:1}
+    .entry-actions{display:flex;gap:7px}.mini-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;color:#53617a}
+    .empty{text-align:center;color:var(--muted);padding:28px 12px}
+    .hidden{display:none!important}
+    @media(min-width:600px){.app{padding-left:24px;padding-right:24px}.big{font-size:40px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div><h1 id="pageTitle">Mi Jornada</h1><p class="sub" id="pageSubtitle">Tu resumen de horas</p></div>
+    <span class="date-chip" id="todayChip"></span>
+  </header>
+
+  <main>
+    <section class="view active" id="homeView">
+      <div class="card hero">
+        <div class="eyebrow">Saldo de esta semana</div>
+        <div class="big" id="weekBalance">0 h 00 min</div>
+        <div class="small" id="weekWorked">0 h trabajadas de 42 h</div>
+        <div class="progress"><span id="weekProgress" style="width:0%"></span></div>
+      </div>
+      <div class="grid">
+        <div class="metric"><div class="eyebrow">Este mes</div><div class="value" id="monthBalance">0 h</div></div>
+        <div class="metric"><div class="eyebrow">Total acumulado</div><div class="value" id="totalBalance">0 h</div></div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Jornada de referencia</div>
+        <div class="row"><span>Objetivo semanal</span><strong id="targetLabel">42 h</strong></div>
+        <div class="row"><span>Sueldo mensual orientativo</span><strong id="salaryLabel">1.400 €</strong></div>
+        <p class="small">El saldo es un seguimiento personal respecto a tu objetivo semanal. No determina por sí solo una deuda legal ni la calificación jurídica de las horas.</p>
+      </div>
+      <button class="btn" onclick="openAdd()">＋ Registrar jornada</button>
+      <div class="section-title">Últimas jornadas</div>
+      <div class="card" id="recentEntries"></div>
+    </section>
+
+    <section class="view" id="registerView">
+      <div class="card">
+        <form id="entryForm">
+          <input type="hidden" id="entryId">
+          <label for="workDate">Fecha</label><input id="workDate" type="date" required>
+          <div class="form-grid">
+            <div><label for="startTime">Hora de entrada</label><input id="startTime" type="time" value="08:00" required></div>
+            <div><label for="endTime">Hora de salida</label><input id="endTime" type="time" value="17:00" required></div>
+          </div>
+          <label for="breakTime">Descanso (minutos)</label><input id="breakTime" type="number" min="0" max="1440" step="5" value="60" required>
+          <div class="result"><span class="eyebrow">Total trabajado</span><strong id="workedPreview">8 h 00 min</strong></div>
+          <label for="note">Notas (opcional)</label><textarea id="note" rows="2" placeholder="Añade algún detalle si lo necesitas"></textarea>
+          <button class="btn" id="saveButton" type="submit">Guardar jornada</button>
+          <button class="btn secondary hidden" id="cancelEdit" type="button" onclick="resetForm()">Cancelar edición</button>
+        </form>
+      </div>
+      <div class="muted-box">Si la salida es anterior a la entrada, la app entiende que has terminado al día siguiente. El descanso se resta del tiempo total.</div>
+    </section>
+
+    <section class="view" id="historyView">
+      <div class="toolbar"><input type="month" id="historyMonth" aria-label="Filtrar por mes"><button class="mini-btn" onclick="clearHistoryFilter()">Todo</button></div>
+      <div id="historyList"></div>
+    </section>
+
+    <section class="view" id="balanceView">
+      <div class="grid">
+        <div class="metric"><div class="eyebrow">Esta semana</div><div class="value" id="balanceWeek">0 h</div></div>
+        <div class="metric"><div class="eyebrow">Este mes</div><div class="value" id="balanceMonth">0 h</div></div>
+      </div>
+      <div class="card"><div class="eyebrow">Bolsa de horas · histórico</div><div class="big" id="balanceTotal">0 h</div><div class="small">Suma de los balances semanales registrados</div></div>
+      <div class="section-title">Balance por semanas</div>
+      <div class="card" id="weeklyList"></div>
+      <div class="muted-box">Cada semana se calcula de lunes a domingo. El balance semanal es el total trabajado menos el objetivo contratado. Las semanas aparecen en el mes en el que comienza el lunes de esa semana. La semana en curso es provisional hasta el domingo.</div>
+    </section>
+
+    <section class="view" id="settingsView">
+      <div class="card">
+        <label for="weeklyTarget">Horas contratadas por semana</label><input id="weeklyTarget" type="number" min="1" max="168" step="0.5" value="42">
+        <label for="monthlySalary">Sueldo mensual (€)</label><input id="monthlySalary" type="number" min="0" step="0.01" value="1400">
+        <button class="btn" style="margin-top:16px" onclick="saveSettings()">Guardar configuración</button>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">Copia de seguridad</div>
+        <p class="small">Descarga un archivo con tus jornadas y configuración para conservarlo o trasladarlo a otro dispositivo.</p>
+        <button class="btn secondary" onclick="exportBackup()">Descargar copia de seguridad</button>
+        <label for="importFile">Restaurar una copia</label><input id="importFile" type="file" accept="application/json">
+      </div>
+      <div class="muted-box">Los datos de esta primera versión se guardan en el almacenamiento local del navegador de este dispositivo. No borres los datos de Safari sin antes descargar una copia de seguridad. Esta versión no sincroniza automáticamente entre dispositivos.</div>
+    </section>
+  </main>
+</div>
+
+<nav>
+  <button class="active" data-view="homeView" onclick="showView('homeView',this)"><span class="ico">⌂</span>Inicio</button>
+  <button data-view="historyView" onclick="showView('historyView',this)"><span class="ico">▦</span>Historial</button>
+  <button data-view="registerView" onclick="openAdd()"><span class="ico">⊕</span>Registro</button>
+  <button data-view="balanceView" onclick="showView('balanceView',this)"><span class="ico">▥</span>Saldo</button>
+  <button data-view="settingsView" onclick="showView('settingsView',this)"><span class="ico">⚙</span>Ajustes</button>
+</nav>
+
+<script>
+const STORAGE_KEY = 'miJornada.entries.v1';
+const SETTINGS_KEY = 'miJornada.settings.v1';
+let entries = loadJSON(STORAGE_KEY, []);
+let settings = loadJSON(SETTINGS_KEY, {weeklyTarget:42, salary:1400});
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const localISO = (d=new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function loadJSON(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch{return fallback}}
+function saveAll(){localStorage.setItem(STORAGE_KEY,JSON.stringify(entries));localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings))}
+function dateFromISO(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)}
+function mondayISO(dateStr){const d=dateFromISO(dateStr);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return localISO(d)}
+function fmtDate(s,opts={weekday:'short',day:'numeric',month:'short'}){return dateFromISO(s).toLocaleDateString('es-ES',opts)}
+function durationMinutes(start,end,breakM){const [sh,sm]=start.split(':').map(Number),[eh,em]=end.split(':').map(Number);let diff=(eh*60+em)-(sh*60+sm);if(diff<0)diff+=1440;return Math.max(0,diff-Math.max(0,Number(breakM)||0))}
+function fmtWork(m){m=Math.max(0,Math.round(m));return `${Math.floor(m/60)} h ${pad(m%60)} min`}
+function fmtBalance(m){const sign=m>0?'+':m<0?'−':'';const a=Math.abs(Math.round(m));return `${sign}${Math.floor(a/60)} h ${pad(a%60)} min`}
+function balanceClass(m){return m<0?'negative':m>0?'positive':'neutral'}
+function weekGroups(){
+  const map={};
+  entries.forEach(e=>{const key=mondayISO(e.date);map[key]=(map[key]||0)+durationMinutes(e.start,e.end,e.breakMinutes)});
+  return Object.entries(map).map(([start,worked])=>({start,worked,balance:worked-Math.round(settings.weeklyTarget*60)})).sort((a,b)=>b.start.localeCompare(a.start));
+}
+function currentWeek(){const key=mondayISO(localISO());const worked=entries.filter(e=>mondayISO(e.date)===key).reduce((s,e)=>s+durationMinutes(e.start,e.end,e.breakMinutes),0);return {start:key,worked,balance:worked-Math.round(settings.weeklyTarget*60)}}
+function monthBalance(){
+  const month=localISO().slice(0,7);
+  return weekGroups().filter(w=>w.start.slice(0,7)===month).reduce((s,w)=>s+w.balance,0);
+}
+function totalBalance(){return weekGroups().reduce((s,w)=>s+w.balance,0)}
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setMetric(id,value){$(id).textContent=value;$(id).className='value '+balanceClass(parseBalance(value))}
+function parseBalance(s){return String(s).startsWith('−')?-1:String(s).startsWith('+')?1:0}
+function render(){
+  const w=currentWeek(), total=totalBalance(), month=monthBalance();
+  $('todayChip').textContent=fmtDate(localISO(),{day:'numeric',month:'short'});
+  $('weekBalance').textContent=fmtBalance(w.balance);$('weekBalance').className='big '+balanceClass(w.balance);
+  $('weekWorked').textContent=`${fmtWork(w.worked)} trabajadas de ${settings.weeklyTarget} h`;
+  $('weekProgress').style.width=Math.min(100,w.worked/(settings.weeklyTarget*60)*100)+'%';
+  $('monthBalance').textContent=fmtBalance(month);$('monthBalance').className='value '+balanceClass(month);
+  $('totalBalance').textContent=fmtBalance(total);$('totalBalance').className='value '+balanceClass(total);
+  $('targetLabel').textContent=`${settings.weeklyTarget} h`;$('salaryLabel').textContent=Number(settings.salary).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+  $('balanceWeek').textContent=fmtBalance(w.balance);$('balanceWeek').className='value '+balanceClass(w.balance);
+  $('balanceMonth').textContent=fmtBalance(month);$('balanceMonth').className='value '+balanceClass(month);
+  $('balanceTotal').textContent=fmtBalance(total);$('balanceTotal').className='big '+balanceClass(total);
+  renderRecent();renderHistory();renderWeeks();
+}
+function entryCard(e){
+  const mins=durationMinutes(e.start,e.end,e.breakMinutes);
+  return `<div class="row"><div><div class="row-title">${fmtDate(e.date,{weekday:'long',day:'numeric',month:'long'})}</div><div class="row-sub">${e.start} – ${e.end} · descanso ${e.breakMinutes} min · ${fmtWork(mins)}</div>${e.note?`<div class="row-sub">${escapeHTML(e.note)}</div>`:''}</div><div class="entry-actions"><button class="mini-btn" onclick="editEntry('${e.id}')">Editar</button><button class="mini-btn" onclick="deleteEntry('${e.id}')">×</button></div></div>`;
+}
+function renderRecent(){const list=[...entries].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);$('recentEntries').innerHTML=list.length?list.map(entryCard).join(''):'<div class="empty">Todavía no has registrado jornadas.</div>'}
+function renderHistory(){
+  const filter=$('historyMonth').value;
+  const list=[...entries].filter(e=>!filter||e.date.startsWith(filter)).sort((a,b)=>b.date.localeCompare(a.date));
+  $('historyList').innerHTML=list.length?`<div class="card">${list.map(entryCard).join('')}</div>`:'<div class="card empty">No hay jornadas para mostrar.</div>';
+}
+function renderWeeks(){
+  const weeks=weekGroups();
+  $('weeklyList').innerHTML=weeks.length?weeks.map(w=>`<div class="row"><div><div class="row-title">Semana del ${fmtDate(w.start,{day:'numeric',month:'short',year:'numeric'})}</div><div class="row-sub">${fmtWork(w.worked)} trabajadas</div></div><span class="pill ${w.balance<0?'neg':''}">${fmtBalance(w.balance)}</span></div>`).join(''):'<div class="empty">Cuando registres jornadas, aquí aparecerá tu balance semanal.</div>';
+}
+function showView(id,button){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+  const titles={homeView:['Mi Jornada','Tu resumen de horas'],registerView:['Registrar jornada','Añade tu horario del día'],historyView:['Historial','Tus jornadas registradas'],balanceView:['Bolsa de horas','Balances semanales y acumulados'],settingsView:['Ajustes','Configura tu jornada']};
+  $('pageTitle').textContent=titles[id][0];$('pageSubtitle').textContent=titles[id][1];
+  if(id==='historyView')renderHistory();
+}
+function openAdd(){resetForm();$('workDate').value=localISO();showView('registerView')}
+function resetForm(){
+  $('entryForm').reset();$('entryId').value='';$('workDate').value=localISO();$('startTime').value='08:00';$('endTime').value='17:00';$('breakTime').value='60';$('note').value='';
+  $('saveButton').textContent='Guardar jornada';$('cancelEdit').classList.add('hidden');preview();
+}
+function editEntry(id){
+  const e=entries.find(x=>x.id===id);if(!e)return;
+  $('entryId').value=e.id;$('workDate').value=e.date;$('startTime').value=e.start;$('endTime').value=e.end;$('breakTime').value=e.breakMinutes;$('note').value=e.note||'';
+  $('saveButton').textContent='Guardar cambios';$('cancelEdit').classList.remove('hidden');showView('registerView');preview();
+}
+function deleteEntry(id){if(!confirm('¿Quieres eliminar esta jornada?'))return;entries=entries.filter(e=>e.id!==id);saveAll();render()}
+function preview(){$('workedPreview').textContent=fmtWork(durationMinutes($('startTime').value||'00:00',$('endTime').value||'00:00',$('breakTime').value))}
+['startTime','endTime','breakTime'].forEach(id=>$(id).addEventListener('input',preview));
+$('entryForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const date=$('workDate').value,start=$('startTime').value,end=$('endTime').value,breakMinutes=Number($('breakTime').value);
+  if(!date||!start||!end||!Number.isFinite(breakMinutes)||breakMinutes<0||breakMinutes>1440){alert('Revisa la fecha, las horas y el descanso.');return}
+  const worked=durationMinutes(start,end,breakMinutes);if(worked<=0){alert('La jornada debe tener una duración trabajada superior a cero.');return}
+  const id=$('entryId').value||crypto.randomUUID();
+  const item={id,date,start,end,breakMinutes,note:$('note').value.trim()};
+  const idx=entries.findIndex(x=>x.id===id);if(idx>=0)entries[idx]=item;else entries.push(item);
+  saveAll();resetForm();render();showView('homeView');
+});
+function clearHistoryFilter(){$('historyMonth').value='';renderHistory()}
+$('historyMonth').addEventListener('change',renderHistory);
+function saveSettings(){
+  const target=Number($('weeklyTarget').value),salary=Number($('monthlySalary').value);
+  if(!Number.isFinite(target)||target<=0||target>168||!Number.isFinite(salary)||salary<0){alert('Introduce valores válidos.');return}
+  settings={weeklyTarget:target,salary};saveAll();render();alert('Configuración guardada.');
+}
+function exportBackup(){
+  const data={app:'Mi Jornada',version:1,exportedAt:new Date().toISOString(),settings,entries};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`mi-jornada-copia-${localISO()}.json`;a.click();URL.revokeObjectURL(url);
+}
+$('importFile').addEventListener('change',async ev=>{
+  const file=ev.target.files[0];if(!file)return;
+  try{const data=JSON.parse(await file.text());if(!Array.isArray(data.entries)||!data.settings)throw new Error();
+    if(!confirm('Restaurar esta copia sustituirá los datos actuales. ¿Continuar?'))return;
+    entries=data.entries;settings=data.settings;saveAll();$('weeklyTarget').value=settings.weeklyTarget;$('monthlySalary').value=settings.salary;render();alert('Copia restaurada correctamente.');
+  }catch{alert('No se pudo leer la copia de seguridad.')}
+  ev.target.value='';
+});
+$('weeklyTarget').value=settings.weeklyTarget;$('monthlySalary').value=settings.salary;
+resetForm();render();
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
