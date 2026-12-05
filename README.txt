@@ -1,26 +1,14 @@
-# Mi Jornada — primera versión PWA
+# Mi Jornada — versión actualizada
 
-## Qué incluye
-- Registro de fecha, entrada, salida y descanso manual en minutos.
-- Cálculo de jornada, incluyendo turnos que terminan después de medianoche.
-- Balance semanal respecto a 42 horas (configurable).
-- Balance mensual: suma las semanas cuyo lunes cae dentro del mes.
-- Balance histórico: suma de semanas que tienen al menos un registro.
-- Historial, edición y eliminación de jornadas.
-- Copia de seguridad y restauración en JSON.
-- Diseño adaptable a iPhone y funcionamiento offline tras la primera carga (si se aloja con HTTPS).
+## Novedades
+- Conserva las claves originales `miJornada.entries.v1` y `miJornada.settings.v1` y el formato de las jornadas.
+- Registro independiente de horas solicitadas para cobrar, con tarifa guardada en cada solicitud y estado pendiente/cobrada.
+- Tarifa editable (por defecto 8 €/h). Al cambiarla puedes actualizar todas las solicitudes pendientes o aplicarla solo a las nuevas. Las solicitudes ya cobradas no se modifican.
+- Balance mensual por días reales registrados: suma las horas de cada fecha con jornada y resta el objetivo diario. El objetivo diario es horas semanales divididas entre los días laborables de referencia (por defecto 5, configurable).
+- Copias JSON que incluyen jornadas, configuración y solicitudes de cobro. También admite copias antiguas que solo contienen `entries` y `settings`.
 
-## Cómo probarla
-No abras `index.html` directamente si quieres probar la instalación PWA. Los service workers requieren un origen seguro (HTTPS o localhost).
-
-1. Publica el contenido de esta carpeta en un alojamiento estático con HTTPS, por ejemplo GitHub Pages, Netlify o Cloudflare Pages.
-2. Abre la dirección HTTPS en Safari en el iPhone.
-3. Pulsa Compartir → Añadir a pantalla de inicio.
-4. Abre Mi Jornada desde el icono.
+## Instalación / actualización
+Publica el contenido de esta carpeta en el mismo alojamiento HTTPS. La app conserva el almacenamiento local de las jornadas al mantener las claves antiguas. No borres los datos de Safari ni desinstales la PWA antes de descargar una copia de seguridad.
 
 ## Importante
-Esta primera versión guarda los datos localmente en el navegador del dispositivo. No hay cuenta ni sincronización en la nube. Descarga periódicamente una copia de seguridad desde Ajustes y consérvala fuera del teléfono.
-
-El balance semanal es provisional durante la semana en curso. El saldo histórico incluye únicamente semanas con al menos un registro; una semana sin ningún registro no se interpreta automáticamente como 0 horas trabajadas. El mes atribuye cada semana al mes en el que cae su lunes.
-
-Esta app es un control personal de horas y no determina por sí misma obligaciones laborales o deudas legales.
+La aplicación guarda los datos localmente en el navegador; no hay sincronización en la nube. El importe pendiente es un cálculo personal de las horas que hayas registrado como solicitadas, no una determinación de deuda legal.
