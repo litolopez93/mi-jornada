@@ -2,16 +2,8 @@
   "name": "Mi Jornada",
   "short_name": "Mi Jornada",
   "start_url": "./",
-  "scope": "./",
   "display": "standalone",
   "background_color": "#f5f7fb",
   "theme_color": "#f5f7fb",
-  "lang": "es",
-  "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    }
-  ]
+  "icons": [{"src":"icon-192.png","sizes":"192x192","type":"image/png"}]
 }

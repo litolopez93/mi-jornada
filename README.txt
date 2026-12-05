@@ -1,14 +1,12 @@
-# Mi Jornada — versión actualizada
+Mi Jornada - versión con descuento automático de solicitudes
 
-## Novedades
-- Conserva las claves originales `miJornada.entries.v1` y `miJornada.settings.v1` y el formato de las jornadas.
-- Registro independiente de horas solicitadas para cobrar, con tarifa guardada en cada solicitud y estado pendiente/cobrada.
-- Tarifa editable (por defecto 8 €/h). Al cambiarla puedes actualizar todas las solicitudes pendientes o aplicarla solo a las nuevas. Las solicitudes ya cobradas no se modifican.
-- Balance mensual por días reales registrados: suma las horas de cada fecha con jornada y resta el objetivo diario. El objetivo diario es horas semanales divididas entre los días laborables de referencia (por defecto 5, configurable).
-- Copias JSON que incluyen jornadas, configuración y solicitudes de cobro. También admite copias antiguas que solo contienen `entries` y `settings`.
+Para actualizar:
+1. Haz primero una copia de seguridad desde Ajustes > Descargar copia de seguridad.
+2. Sube y reemplaza en la raíz de tu repositorio los archivos del ZIP.
+3. Comprueba que index.html, manifest.webmanifest, sw.js e icon-192.png están en la raíz.
+4. Abre la app y recarga. Si Safari mantiene la versión anterior, cierra la pestaña de la app y vuelve a abrirla.
 
-## Instalación / actualización
-Publica el contenido de esta carpeta en el mismo alojamiento HTTPS. La app conserva el almacenamiento local de las jornadas al mantener las claves antiguas. No borres los datos de Safari ni desinstales la PWA antes de descargar una copia de seguridad.
+Los datos existentes se conservan porque se mantienen las mismas claves de almacenamiento local:
+miJornada.entries.v1, miJornada.settings.v1 y miJornada.payRequests.v1.
 
-## Importante
-La aplicación guarda los datos localmente en el navegador; no hay sincronización en la nube. El importe pendiente es un cálculo personal de las horas que hayas registrado como solicitadas, no una determinación de deuda legal.
+Todas las solicitudes guardadas descuentan horas del saldo acumulado. Eliminar una solicitud devuelve esas horas al saldo. No existe estado de cobrada/pendiente.
